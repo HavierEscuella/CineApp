@@ -7,7 +7,9 @@ from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.api.deps import get_db
+from app.core.config import Settings
 from app.main import create_app
+from scripts.seed import seed
 from tests.integration.helpers import ApiUser, create_user
 
 
@@ -35,3 +37,8 @@ def user(client: TestClient) -> ApiUser:
 @pytest.fixture
 def admin(client: TestClient, db_session: Session) -> ApiUser:
     return create_user(client, "admin@example.com", db_session=db_session, is_admin=True)
+
+
+@pytest.fixture
+def seeded(db_session: Session) -> None:
+    seed(db_session, Settings(admin_email="seed@example.com"))
