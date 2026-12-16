@@ -1,0 +1,42 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: cineapp
+      POSTGRES_USER: cineapp
+      POSTGRES_PASSWORD: cineapp
+    ports:
+      - "5432:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cineapp -d cineapp"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgresql+psycopg://cineapp:cineapp@db:5432/cineapp
+      JWT_SECRET: ${JWT_SECRET:-change-me-in-production}
+      NOTIFICATIONS_DRY_RUN: "true"
+      SCHEDULER_ENABLED: "true"
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@cineapp.dev}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin12345}
+      CORS_ORIGINS: http://localhost:5173,http://localhost:3000
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+
+volumes:
+  db_data:
