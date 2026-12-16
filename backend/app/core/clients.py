@@ -36,3 +36,24 @@ class PushMessagingClient:
     def send_to_token(self, token: str, payload: dict[str, str]) -> None:
         mode = "dry-run" if self._dry_run else "not delivered"
         logger.info("[%s] push to %s: %s", mode, token, payload)
+
+
+class SandboxCardProcessor:
+    """Adaptee: a card processor in test mode. Tokens that start with "tok_fail" are declined."""
+
+    DECLINED_PREFIX = "tok_fail"
+
+    def __init__(self) -> None:
+        self._counter = 0
+
+    def create_charge(
+        self, amount_minor: int, currency: str, source: str, description: str
+    ) -> dict[str, str]:
+        self._counter += 1
+        charge_id = f"ch_sandbox_{self._counter}"
+        logger.info(
+            "[sandbox] charge %s: %d %s (%s)", charge_id, amount_minor, currency, description
+        )
+        if not source or source.startswith(self.DECLINED_PREFIX):
+            return {"id": charge_id, "status": "failed", "failure_message": "card declined"}
+        return {"id": charge_id, "status": "succeeded"}
