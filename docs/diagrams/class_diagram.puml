@@ -11,12 +11,12 @@ skinparam class {
   BackgroundColor<<Template>> #E8E8E8
   BackgroundColor<<Facade>> #F7DDEB
 }
-legend right
- Composite | Builder | Abstract Factory | Proxy/Decorator
- Strategy | Observer | Adapter | Template Method | Facade
-endlegend
 
-interface MediaComponent <<Composite>> { +title : str  +duration_min() : int  +playables() : Iterator }
+interface MediaComponent <<Composite>> {
+  +title : str
+  +duration_min() : int
+  +playables() : Iterator
+}
 class Film <<Composite>>
 class Series <<Composite>>
 class Season <<Composite>>
@@ -28,17 +28,30 @@ MediaComponent <|.. Episode
 Series o-- Season
 Season o-- Episode
 
-class CatalogQueryBuilder <<Builder>> { +genre() +year_range() +country() +build() }
-class CatalogQueryDirector <<Builder>> { +newest() +top_rated() }
+class CatalogQueryBuilder <<Builder>> {
+  +genre()
+  +year_range()
+  +country()
+  +build()
+}
+class CatalogQueryDirector <<Builder>> {
+  +newest()
+  +top_rated()
+}
 CatalogQueryDirector --> CatalogQueryBuilder
 
-abstract class PlanFactory <<Factory>> { +quality_policy() +ad_policy() }
+abstract class PlanFactory <<Factory>> {
+  +quality_policy()
+  +ad_policy()
+}
 class FreePlanFactory <<Factory>>
 class PremiumPlanFactory <<Factory>>
 PlanFactory <|-- FreePlanFactory
 PlanFactory <|-- PremiumPlanFactory
 
-interface StreamSource <<Proxy>> { +open() }
+interface StreamSource <<Proxy>> {
+  +open()
+}
 class StoredStreamSource <<Proxy>>
 class AccessControlProxy <<Proxy>>
 class AdInsertionDecorator <<Proxy>>
@@ -48,7 +61,9 @@ StreamSource <|.. AdInsertionDecorator
 AccessControlProxy o-- StreamSource
 AdInsertionDecorator o-- StreamSource
 
-interface RecommendationStrategy <<Strategy>> { +recommend() }
+interface RecommendationStrategy <<Strategy>> {
+  +recommend()
+}
 class WatchedGenres <<Strategy>>
 class FavoriteGenres <<Strategy>>
 class Popularity <<Strategy>>
@@ -58,8 +73,13 @@ RecommendationStrategy <|.. FavoriteGenres
 RecommendationStrategy <|.. Popularity
 RecommendationEngine o-- RecommendationStrategy
 
-class EventPublisher <<Observer>> { +subscribe() +publish() }
-interface Listener <<Observer>> { +handle(event) }
+class EventPublisher <<Observer>> {
+  +subscribe()
+  +publish()
+}
+interface Listener <<Observer>> {
+  +handle(event)
+}
 class WatchHistoryListener <<Observer>>
 class ViewTimeListener <<Observer>>
 class NewReleaseListener <<Observer>>
@@ -74,7 +94,9 @@ class SandboxCardProcessor
 PaymentGateway <|.. CardPaymentAdapter
 CardPaymentAdapter --> SandboxCardProcessor
 
-abstract class ReportGenerator <<Template>> { +generate() }
+abstract class ReportGenerator <<Template>> {
+  +generate()
+}
 class PopularTitlesReport <<Template>>
 class PopularGenresReport <<Template>>
 class UserActivityReport <<Template>>
