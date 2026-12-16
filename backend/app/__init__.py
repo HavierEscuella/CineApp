@@ -1,0 +1,1 @@
+"""FitApp backend package."""
