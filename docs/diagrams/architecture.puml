@@ -1,7 +1,11 @@
 @startuml architecture
 skinparam componentStyle rectangle
-node "Browser" { [React SPA] }
-node "nginx" { [Static + /api proxy] }
+node "Browser" {
+  [React SPA]
+}
+node "nginx" {
+  [Static + /api proxy]
+}
 node "Backend (FastAPI)" {
   [api: routers] --> [services: facades, ServiceContainer]
   [services: facades, ServiceContainer] --> [domain: patterns]
