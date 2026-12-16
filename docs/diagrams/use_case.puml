@@ -1,0 +1,32 @@
+@startuml use_case
+left to right direction
+actor Гість
+actor Користувач
+actor Адміністратор
+Користувач --|> Гість
+Адміністратор --|> Користувач
+rectangle CineApp {
+  usecase "Реєстрація / вхід" as UC1
+  usecase "Перегляд каталогу" as UC2
+  usecase "Пошук і фільтри" as UC3
+  usecase "Перегляд фільму/серії" as UC4
+  usecase "Обране та оцінки" as UC5
+  usecase "Рекомендації" as UC6
+  usecase "Оформлення підписки" as UC7
+  usecase "Профіль і сповіщення" as UC8
+  usecase "Керування каталогом" as UC9
+  usecase "Керування користувачами і підписками" as UC10
+  usecase "Звіти" as UC11
+}
+Гість --> UC1
+Гість --> UC2
+UC2 ..> UC3 : <<include>>
+Користувач --> UC4
+Користувач --> UC5
+Користувач --> UC6
+Користувач --> UC7
+Користувач --> UC8
+Адміністратор --> UC9
+Адміністратор --> UC10
+Адміністратор --> UC11
+@enduml
