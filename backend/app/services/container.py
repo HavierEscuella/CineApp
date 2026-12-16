@@ -10,14 +10,25 @@ from app.core.clients import SandboxCardProcessor
 from app.core.security import TokenService
 from app.core.time import utc_now
 from app.domain.catalog import MediaAssembler
-from app.domain.events import EventPublisher, MediaPublishedEvent, NewReleaseListener
+from app.domain.events import (
+    EventListener,
+    EventPublisher,
+    FinishedTitleListener,
+    MediaPublishedEvent,
+    NewReleaseListener,
+    PlaybackEvent,
+    ViewTimeListener,
+    WatchHistoryListener,
+)
 from app.domain.notifications import NotificationService
 from app.domain.payments import CardPaymentAdapter, PaymentGateway
 from app.domain.plans import PlanFactoryProvider
+from app.domain.streaming import build_stream_source
 from app.repositories.catalog_repository import GenreRepository, MediaRepository
 from app.repositories.notification_repository import NotificationRepository
 from app.repositories.subscription_repository import PaymentRepository, SubscriptionRepository
 from app.repositories.user_repository import UserRepository
+from app.repositories.viewing_repository import HistoryRepository, ViewLogRepository
 from app.services.auth_service import AuthService
 from app.services.catalog_service import CatalogService
 from app.services.genre_admin_service import GenreAdminService
@@ -26,11 +37,14 @@ from app.services.media_admin_service import MediaAdminService
 from app.services.structure_admin_service import StructureAdminService
 from app.services.inbox_service import InboxService
 from app.services.notification_support import UserNotifier, build_notification_service
+from app.services.history_service import HistoryService
 from app.services.plan_service import PlanService
+from app.services.playback_facade import PlaybackFacade
 from app.services.profile_service import ProfileService
 from app.services.subscription_facade import SubscriptionFacade
 from app.services.subscription_jobs import SubscriptionJobs
 from app.services.user_admin_service import UserAdminService
+from app.services.viewing_stores import RepositoryHistoryStore, RepositoryViewLogStore
 
 
 def now_utc() -> datetime:
@@ -147,4 +161,44 @@ class ServiceContainer:
             self.notification_service,
             now_utc,
             self._settings.expiry_warning_days,
+        )
+
+    @cached_property
+    def history_repo(self) -> HistoryRepository:
+        return HistoryRepository(self._session)
+
+    @cached_property
+    def view_repo(self) -> ViewLogRepository:
+        return ViewLogRepository(self._session)
+
+    @cached_property
+    def history(self) -> HistoryService:
+        return HistoryService(self.history_repo)
+
+    def playback_listeners(self) -> list[EventListener[PlaybackEvent]]:
+        """Observers of PlaybackEvent; a new reaction is one more line here."""
+        return [
+            WatchHistoryListener(RepositoryHistoryStore(self.history_repo)),
+            ViewTimeListener(RepositoryViewLogStore(self.view_repo)),
+            FinishedTitleListener(self.notifier),
+        ]
+
+    @cached_property
+    def playback_publisher(self) -> EventPublisher[PlaybackEvent]:
+        publisher: EventPublisher[PlaybackEvent] = EventPublisher()
+        for listener in self.playback_listeners():
+            publisher.subscribe(TransactionalListener(listener, self._session.rollback))
+        return publisher
+
+    @cached_property
+    def playback(self) -> PlaybackFacade:
+        return PlaybackFacade(
+            self.media_repo,
+            self.history_repo,
+            self.view_repo,
+            self.plans,
+            build_stream_source(),
+            self.assembler,
+            self.playback_publisher,
+            now_utc,
         )
