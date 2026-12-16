@@ -1,16 +1,22 @@
 """Composition root: wires repositories and domain objects into services for one request."""
 
+from datetime import datetime
 from functools import cached_property
 
 from sqlalchemy.orm import Session
 
 from app.core.config import Settings
+from app.core.clients import SandboxCardProcessor
 from app.core.security import TokenService
+from app.core.time import utc_now
 from app.domain.catalog import MediaAssembler
 from app.domain.events import EventPublisher, MediaPublishedEvent, NewReleaseListener
 from app.domain.notifications import NotificationService
+from app.domain.payments import CardPaymentAdapter, PaymentGateway
+from app.domain.plans import PlanFactoryProvider
 from app.repositories.catalog_repository import GenreRepository, MediaRepository
 from app.repositories.notification_repository import NotificationRepository
+from app.repositories.subscription_repository import PaymentRepository, SubscriptionRepository
 from app.repositories.user_repository import UserRepository
 from app.services.auth_service import AuthService
 from app.services.catalog_service import CatalogService
@@ -20,8 +26,15 @@ from app.services.media_admin_service import MediaAdminService
 from app.services.structure_admin_service import StructureAdminService
 from app.services.inbox_service import InboxService
 from app.services.notification_support import UserNotifier, build_notification_service
+from app.services.plan_service import PlanService
 from app.services.profile_service import ProfileService
+from app.services.subscription_facade import SubscriptionFacade
+from app.services.subscription_jobs import SubscriptionJobs
 from app.services.user_admin_service import UserAdminService
+
+
+def now_utc() -> datetime:
+    return utc_now()
 
 
 class ServiceContainer:
@@ -98,3 +111,40 @@ class ServiceContainer:
     @cached_property
     def structure_admin(self) -> StructureAdminService:
         return StructureAdminService(self.media_repo)
+
+    @cached_property
+    def subscription_repo(self) -> SubscriptionRepository:
+        return SubscriptionRepository(self._session)
+
+    @cached_property
+    def payment_repo(self) -> PaymentRepository:
+        return PaymentRepository(self._session)
+
+    @cached_property
+    def plans(self) -> PlanService:
+        return PlanService(PlanFactoryProvider(), self.subscription_repo, now_utc)
+
+    @cached_property
+    def payment_gateway(self) -> PaymentGateway:
+        return CardPaymentAdapter(SandboxCardProcessor())
+
+    @cached_property
+    def subscription_facade(self) -> SubscriptionFacade:
+        return SubscriptionFacade(
+            self.plans,
+            self.subscription_repo,
+            self.payment_repo,
+            self.payment_gateway,
+            self.notification_service,
+            now_utc,
+        )
+
+    @cached_property
+    def subscription_jobs(self) -> SubscriptionJobs:
+        return SubscriptionJobs(
+            self.subscription_repo,
+            self.users,
+            self.notification_service,
+            now_utc,
+            self._settings.expiry_warning_days,
+        )
