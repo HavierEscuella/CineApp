@@ -1,6 +1,6 @@
 """Demo catalog data: genres, films and series. Videos are public sample files."""
 
-from dataclasses import dataclass, field
+from scripts.seed_types import FilmSeed, SeriesSeed
 
 BASE = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/"
 VIDEOS = [
@@ -15,31 +15,6 @@ GENRES = [
     "Драма", "Комедія", "Бойовик", "Фантастика", "Трилер",
     "Жахи", "Мультфільм", "Документальний", "Детектив", "Пригоди",
 ]  # fmt: skip
-
-
-@dataclass(frozen=True)
-class FilmSeed:
-    title: str
-    year: int
-    country: str
-    rating: float
-    genres: list[str]
-    duration_min: int
-    description: str
-    is_premium: bool = False
-
-
-@dataclass(frozen=True)
-class SeriesSeed:
-    title: str
-    year: int
-    country: str
-    rating: float
-    genres: list[str]
-    description: str
-    episode_minutes: int
-    seasons: list[int] = field(default_factory=list)  # episodes per season
-    is_premium: bool = False
 
 
 FILMS = [

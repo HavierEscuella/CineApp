@@ -16,6 +16,7 @@ from app.api.routers import (
     me,
     notifications,
     playback,
+    reports,
     subscriptions,
 )
 from app.core.config import get_settings
@@ -33,6 +34,7 @@ ROUTERS: list[APIRouter] = [
     subscriptions.router,
     playback.router,
     engagement.router,
+    reports.router,
 ]
 
 
