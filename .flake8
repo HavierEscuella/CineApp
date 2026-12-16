@@ -1,0 +1,5 @@
+[flake8]
+# Kept in sync with black (CODE_STYLE.md, section 2) so editor diagnostics match the formatter.
+max-line-length = 100
+extend-ignore = E203
+exclude = .venv,backend/.venv,backend/alembic/versions,node_modules

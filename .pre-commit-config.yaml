@@ -1,0 +1,27 @@
+repos:
+  - repo: https://github.com/psf/black
+    rev: 24.10.0
+    hooks:
+      - id: black
+        args: [--config=backend/pyproject.toml]
+        files: ^backend/
+  - repo: local
+    hooks:
+      - id: mypy
+        name: mypy (backend/app)
+        entry: bash -c 'cd backend && python -m mypy app'
+        language: system
+        files: ^backend/app/.*\.py$
+        pass_filenames: false
+      - id: max-file-length
+        name: files are at most 200 lines
+        entry: bash tools/check_file_length.sh
+        language: system
+        files: \.(py|ts|tsx)$
+        exclude: ^backend/alembic/versions/
+      - id: frontend-checks
+        name: frontend lint, typecheck and format
+        entry: bash -c 'cd frontend && npm run -s lint && npm run -s typecheck && npm run -s format:check'
+        language: system
+        files: ^frontend/
+        pass_filenames: false
