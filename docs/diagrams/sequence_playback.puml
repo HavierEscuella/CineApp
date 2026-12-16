@@ -1,0 +1,25 @@
+@startuml sequence_playback
+actor Користувач
+participant "PlaybackRouter" as R
+participant PlaybackFacade as F
+participant PlanFactory as PF
+participant "AccessControlProxy" as P
+participant "AdInsertionDecorator" as D
+participant StoredStreamSource as S
+participant EventPublisher as E
+Користувач -> R : POST /playback/start
+R -> F : start(user, media, quality)
+F -> PF : plan_for(subscription)
+PF --> F : QualityPolicy + AdPolicy
+F -> P : open()
+P -> P : перевірка Premium / якості
+P -> D : open()
+D -> S : open()
+S --> D : потік
+D --> P : потік + рекламні паузи (Free)
+P --> F : StreamSession
+F -> E : publish(PlaybackEvent)
+E -> E : WatchHistory / ViewTime / Finished listeners
+F --> R : view_id, url, ad_breaks
+R --> Користувач : 200
+@enduml

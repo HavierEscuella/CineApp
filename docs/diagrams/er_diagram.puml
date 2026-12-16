@@ -1,0 +1,35 @@
+@startuml er_diagram
+hide circle
+entity users { *id : int  email : str  password_hash : str  role : enum }
+entity user_profiles { *user_id : int  display_name : str  country : str }
+entity profile_genres { *profile_id : int  *genre_id : int }
+entity genres { *id : int  name : str }
+entity media { *id : int  kind : enum  title : str  year : int  country : str  poster_url : str  description : text  is_premium : bool  video_url : str }
+entity media_genres { *media_id : int  *genre_id : int }
+entity seasons { *id : int  media_id : int  number : int }
+entity episodes { *id : int  season_id : int  number : int  title : str  duration_min : int }
+entity subscriptions { *id : int  user_id : int  plan : enum  status : enum  expires_at : date }
+entity payments { *id : int  subscription_id : int  amount : decimal  status : enum }
+entity watch_history { *id : int  user_id : int  media_id : int  episode_id : int  position_sec : int }
+entity view_logs { *id : int  user_id : int  media_id : int  quality : enum  started_at : dt  seconds : int }
+entity favorites { *user_id : int  *media_id : int }
+entity ratings { *user_id : int  *media_id : int  score : int }
+entity notifications { *id : int  user_id : int  channel : enum  text : str  is_read : bool }
+users ||--|| user_profiles
+user_profiles ||--o{ profile_genres
+genres ||--o{ profile_genres
+media ||--o{ media_genres
+genres ||--o{ media_genres
+media ||--o{ seasons
+seasons ||--o{ episodes
+users ||--o{ subscriptions
+subscriptions ||--o{ payments
+users ||--o{ watch_history
+media ||--o{ watch_history
+users ||--o{ view_logs
+users ||--o{ favorites
+media ||--o{ favorites
+users ||--o{ ratings
+media ||--o{ ratings
+users ||--o{ notifications
+@enduml

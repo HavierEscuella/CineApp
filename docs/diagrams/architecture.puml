@@ -1,0 +1,16 @@
+@startuml architecture
+skinparam componentStyle rectangle
+node "Browser" { [React SPA] }
+node "nginx" { [Static + /api proxy] }
+node "Backend (FastAPI)" {
+  [api: routers] --> [services: facades, ServiceContainer]
+  [services: facades, ServiceContainer] --> [domain: patterns]
+  [services: facades, ServiceContainer] --> [repositories]
+  [repositories] --> [models (SQLAlchemy)]
+  [Scheduler (APScheduler)] --> [services: facades, ServiceContainer]
+}
+database PostgreSQL
+[React SPA] --> [Static + /api proxy]
+[Static + /api proxy] --> [api: routers]
+[models (SQLAlchemy)] --> PostgreSQL
+@enduml
