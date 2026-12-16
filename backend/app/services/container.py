@@ -23,14 +23,17 @@ from app.domain.events import (
 from app.domain.notifications import NotificationService
 from app.domain.payments import CardPaymentAdapter, PaymentGateway
 from app.domain.plans import PlanFactoryProvider
+from app.domain.recommendations import RecommendationEngine
 from app.domain.streaming import build_stream_source
 from app.repositories.catalog_repository import GenreRepository, MediaRepository
+from app.repositories.engagement_repository import FavoriteRepository, RatingRepository
 from app.repositories.notification_repository import NotificationRepository
 from app.repositories.subscription_repository import PaymentRepository, SubscriptionRepository
 from app.repositories.user_repository import UserRepository
 from app.repositories.viewing_repository import HistoryRepository, ViewLogRepository
 from app.services.auth_service import AuthService
 from app.services.catalog_service import CatalogService
+from app.services.engagement_service import EngagementService
 from app.services.genre_admin_service import GenreAdminService
 from app.services.listener_support import TransactionalListener
 from app.services.media_admin_service import MediaAdminService
@@ -41,8 +44,10 @@ from app.services.history_service import HistoryService
 from app.services.plan_service import PlanService
 from app.services.playback_facade import PlaybackFacade
 from app.services.profile_service import ProfileService
+from app.services.recommendation_service import RecommendationService
 from app.services.subscription_facade import SubscriptionFacade
 from app.services.subscription_jobs import SubscriptionJobs
+from app.services.title_detail_service import TitleDetailService
 from app.services.user_admin_service import UserAdminService
 from app.services.viewing_stores import RepositoryHistoryStore, RepositoryViewLogStore
 
@@ -201,4 +206,28 @@ class ServiceContainer:
             self.assembler,
             self.playback_publisher,
             now_utc,
+        )
+
+    @cached_property
+    def favorite_repo(self) -> FavoriteRepository:
+        return FavoriteRepository(self._session)
+
+    @cached_property
+    def rating_repo(self) -> RatingRepository:
+        return RatingRepository(self._session)
+
+    @cached_property
+    def engagement(self) -> EngagementService:
+        return EngagementService(self.media_repo, self.favorite_repo, self.rating_repo)
+
+    @cached_property
+    def title_details(self) -> TitleDetailService:
+        return TitleDetailService(
+            self.media_repo, self.assembler, self.favorite_repo, self.rating_repo, self.history_repo
+        )
+
+    @cached_property
+    def recommendations(self) -> RecommendationService:
+        return RecommendationService(
+            self.media_repo, self.history_repo, self.favorite_repo, RecommendationEngine()
         )

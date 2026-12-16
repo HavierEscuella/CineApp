@@ -12,6 +12,7 @@ from app.api.routers import (
     admin_users,
     auth,
     catalog,
+    engagement,
     me,
     notifications,
     playback,
@@ -31,6 +32,7 @@ ROUTERS: list[APIRouter] = [
     admin_catalog.router,
     subscriptions.router,
     playback.router,
+    engagement.router,
 ]
 
 

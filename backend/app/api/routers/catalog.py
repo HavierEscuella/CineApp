@@ -4,7 +4,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query
 
-from app.api.deps import Services
+from app.api.deps import OptionalUser, Services
 from app.domain.enums import MediaKind, SortBy
 from app.schemas.catalog import CatalogFilters, MediaCard, MediaDetail
 from app.schemas.common import ErrorResponse, Page, PageParams
@@ -53,8 +53,8 @@ def search_media(
 
 @router.get(
     "/media/{media_id}",
-    summary="A film or series with its seasons, episodes and total duration",
+    summary="A film or series with seasons, episodes, duration and (if signed in) my state",
     responses={404: {"model": ErrorResponse, "description": "Title not found"}},
 )
-def get_media(media_id: int, services: Services) -> MediaDetail:
-    return services.catalog.detail(media_id)
+def get_media(media_id: int, user: OptionalUser, services: Services) -> MediaDetail:
+    return services.title_details.detail(media_id, user)
