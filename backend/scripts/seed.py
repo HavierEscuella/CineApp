@@ -13,7 +13,8 @@ from app.core.database import SessionLocal
 from app.core.security import hash_password
 from app.domain.enums import MediaKind, Quality, Role
 from app.models import Episode, Genre, Media, Season, User
-from scripts.seed_catalog import FILMS, GENRES, SERIES, VIDEOS, FilmSeed, SeriesSeed
+from scripts.seed_catalog import FILMS, GENRES, SERIES, VIDEOS
+from scripts.seed_types import FilmSeed, SeriesSeed
 
 logger = logging.getLogger(__name__)
 POSTER = "https://picsum.photos/seed/{seed}/300/450"
