@@ -1,5 +1,8 @@
 """Application entry point: builds the FastAPI app."""
 
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
 from fastapi import APIRouter, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -11,8 +14,11 @@ from app.api.routers import (
     catalog,
     me,
     notifications,
+    subscriptions,
 )
 from app.core.config import get_settings
+from app.core.database import SessionLocal
+from app.scheduler import SubscriptionScheduler
 
 API_PREFIX = "/api"
 ROUTERS: list[APIRouter] = [
@@ -22,7 +28,21 @@ ROUTERS: list[APIRouter] = [
     notifications.router,
     admin_users.router,
     admin_catalog.router,
+    subscriptions.router,
 ]
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+    settings = get_settings()
+    scheduler = (
+        SubscriptionScheduler(SessionLocal, settings) if settings.scheduler_enabled else None
+    )
+    if scheduler is not None:
+        scheduler.start()
+    yield
+    if scheduler is not None:
+        scheduler.stop()
 
 
 def create_app() -> FastAPI:
@@ -31,6 +51,7 @@ def create_app() -> FastAPI:
         title="CineApp API",
         description="REST API of an online cinema: catalog, streaming, subscriptions, reports.",
         version="0.1.0",
+        lifespan=lifespan,
     )
     app.add_middleware(
         CORSMiddleware,
