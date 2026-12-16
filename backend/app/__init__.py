@@ -1,1 +1,1 @@
-"""FitApp backend package."""
+"""CineApp backend package."""
