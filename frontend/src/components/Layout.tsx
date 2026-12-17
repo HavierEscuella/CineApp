@@ -46,7 +46,7 @@ export function Layout({ headerExtra }: { headerExtra?: ReactNode }) {
           <span className="header__logo">
             <Icon name="film" size={18} />
           </span>
-          FitApp
+          CineApp
         </span>
         <div className="header__actions">
           <ThemeToggle />
