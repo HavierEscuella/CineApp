@@ -1,16 +1,9 @@
-"""Demo catalog data: genres, films and series. Videos are public sample files."""
+"""Demo catalog data: genres, films and series. Videos point to one local CC0 clip."""
 
 from scripts.seed_types import FilmSeed, SeriesSeed
 
-BASE = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/"
-VIDEOS = [
-    BASE + "BigBuckBunny.mp4",
-    BASE + "ElephantsDream.mp4",
-    BASE + "Sintel.mp4",
-    BASE + "TearsOfSteel.mp4",
-    BASE + "ForBiggerBlazes.mp4",
-    BASE + "ForBiggerEscapes.mp4",
-]
+# One small CC0 clip (frontend/public/videos/demo.mp4) stands in for every film and episode.
+VIDEOS = ["/videos/demo.mp4"]
 GENRES = [
     "Драма", "Комедія", "Бойовик", "Фантастика", "Трилер",
     "Жахи", "Мультфільм", "Документальний", "Детектив", "Пригоди",
